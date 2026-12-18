@@ -1,0 +1,20 @@
+{
+  "name": "@edgecase-ai/server",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js",
+    "test:gemini": "node scripts/test-gemini.js",
+    "check": "node --check src/server.js && node --check src/routes/api.js && node --check src/models/Analysis.js && node --check src/services/gemini.js && node --check src/services/jdoodle.js && node --check src/services/judge0.js && node --check src/services/executor.js && node --check scripts/test-gemini.js && npm test"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.6.1",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.1.0",
+    "mongoose": "^8.19.1"
+  }
+}

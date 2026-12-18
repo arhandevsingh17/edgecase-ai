@@ -1,0 +1,19 @@
+{
+  "name": "edgecase-ai",
+  "private": true,
+  "version": "1.0.0",
+  "description": "AI-powered C++ debugging and edge-case analysis workspace",
+  "workspaces": ["client", "server"],
+  "scripts": {
+    "dev": "concurrently -k \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:server": "npm run dev --workspace server",
+    "dev:client": "npm run dev --workspace client",
+    "build": "npm run build --workspace client",
+    "start": "npm start --workspace server",
+    "test": "npm test --workspace server",
+    "check": "npm run check --workspace server && npm run build --workspace client"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
