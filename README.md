@@ -25,25 +25,11 @@ C++ solutions can compile and pass ordinary examples while still failing on empt
 
 AI analysis and code execution are deliberately separate. The AI model is instructed not to claim that it compiled or ran a program. An edge-case suggestion is not marked as passed or failed until it is actually executed.
 
-## Screenshots
+## Application screenshot
 
-Screenshots should be captured from the running application after the corresponding feature has been tested. Do not use mockups or placeholder images as evidence.
+This screenshot shows the EdgeCase AI application interface.
 
-### Code workspace
-
-![EdgeCase AI code workspace](docs/screenshots/workspace.png)
-
-### AI analysis report
-
-![EdgeCase AI analysis report](docs/screenshots/analysis-report.png)
-
-### Edge-case testing and execution
-
-![EdgeCase AI edge-case testing](docs/screenshots/edge-cases.png)
-
-### Review history (optional)
-
-![EdgeCase AI review history](docs/screenshots/history.png)
+![EdgeCase AI application screenshot](docs/screenshots/Screenshot.png)
 
 ## Technology stack
 
