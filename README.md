@@ -40,6 +40,8 @@ AI analysis and code execution are deliberately separate. The AI model is instru
 ![EdgeCase AI Analysis history screenshot](docs/screenshots/History.png)
 
 
+
+
 ## Technology stack
 
 | Layer | Technology | Purpose |
