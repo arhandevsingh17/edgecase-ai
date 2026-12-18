@@ -38,11 +38,12 @@ app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'API endpoint not found.' });
 });
 
-const clientDist = path.join(projectRoot, 'client', 'dist');
-app.use(express.static(clientDist));
-app.use((req, res, next) => {
-  if (req.method !== 'GET' || req.path.startsWith('/api/')) return next();
-  res.sendFile(path.join(clientDist, 'index.html'), (error) => error && next(error));
+app.get('/', (_req, res) => {
+  res.json({
+    ok: true,
+    service: 'edgecase-ai-api',
+    message: 'Backend is running'
+  });
 });
 
 app.use((error, _req, res, _next) => {
