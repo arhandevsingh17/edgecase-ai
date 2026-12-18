@@ -1,15 +1,21 @@
 # EdgeCase AI
 
-**Find the bugs before they find you.** EdgeCase AI is an AI-assisted C++17 code review and edge-case validation workspace. It helps developers inspect program logic, identify potential defects, reason about algorithmic complexity, generate adversarial test ideas, and validate code through an external compiler service.
+**Find the bugs before they find you.**
 
-> **Project status:** Academic MVP. The frontend is currently deployed on Vercel. The production backend/API deployment is still being prepared, so the public frontend URL should be treated as a frontend preview until the API is deployed and end-to-end checks pass. AI findings are advisory, and generated edge cases must be executed before treating them as verified results.
+EdgeCase AI is an AI-assisted C++17 code review and edge-case validation workspace. It helps developers inspect program logic, identify potential defects, reason about algorithmic complexity, generate test ideas, and validate code through an external compiler service.
 
-## Project links
+> **Project status:** Working MVP deployed on Vercel. The production frontend, Express API, Gemini analysis, and JDoodle C++ execution have been deployed and smoke-tested. AI findings are advisory; always compile, test, and inspect suggested fixes yourself.
 
-- **Frontend preview:** https://edgecase-ai-arhan11.vercel.app
-- **GitHub repository:** https://github.com/arhandevsingh17/edgecase-ai
-- **Developer portfolio:** https://portfolio-ivory-five-89.vercel.app
-- **Portfolio source:** https://github.com/arhandevsingh17/portfolio
+## Live project
+
+| Resource | Link |
+|---|---|
+| **Live application** | https://edgecase-ai-arhan11.vercel.app |
+| **Backend API** | https://edgecase-ai-api.vercel.app |
+| **API health** | https://edgecase-ai-api.vercel.app/api/health |
+| **GitHub repository** | https://github.com/arhandevsingh17/edgecase-ai |
+| **Developer portfolio** | https://portfolio-ivory-five-89.vercel.app |
+| **Portfolio source** | https://github.com/arhandevsingh17/portfolio |
 
 ## The problem
 
@@ -23,13 +29,16 @@ C++ solutions can compile and pass ordinary examples while still failing on empt
 - **C++17 execution:** Sends code and standard input to JDoodle by default, with optional support for a Judge0-compatible execution API.
 - **Review history:** Persists review history in MongoDB when configured and falls back to browser storage when MongoDB is unavailable.
 
-AI analysis and code execution are deliberately separate. The AI model is instructed not to claim that it compiled or ran a program. An edge-case suggestion is not marked as passed or failed until it is actually executed.
+AI analysis and code execution are deliberately separate. The AI model is instructed not to claim that it compiled or ran a program. An edge-case suggestion is not proof of correctness until it has actually been executed and checked.
 
 ## Application screenshot
 
-This screenshot shows the EdgeCase AI application interface.
-
 ![EdgeCase AI application screenshot](docs/screenshots/Screenshot.png)
+
+## Analysis history screenshot
+
+![EdgeCase AI application screenshot](docs/screenshots/Screenshot(1).png)
+
 
 ## Technology stack
 
@@ -40,12 +49,35 @@ This screenshot shows the EdgeCase AI application interface.
 | UI icons | Lucide React | Interface icons |
 | Backend | Node.js, Express 5 | REST API and server-side integrations |
 | AI analysis | Google Gemini API | Structured static code review |
-| C++ execution | JDoodle Compiler API | C++17 compilation and execution; default provider |
+| C++ execution | JDoodle Compiler API | C++17 compilation and execution; production provider |
 | Optional execution provider | Judge0-compatible API | Alternative C++17 execution provider |
-| Database | MongoDB, Mongoose | Persistent analysis history |
-| Hosting | Vercel | Frontend hosting; backend deployment is in progress |
+| Database | MongoDB, Mongoose | Optional persistent analysis history |
+| Hosting | Vercel | Separate frontend and backend deployments |
 
 ## Architecture
+
+### Production deployment
+
+The frontend and backend are deployed as separate Vercel projects from this GitHub repository. The root `vercel.json` rewrites frontend `/api/*` requests to the backend deployment.
+
+```text
+Browser
+   |
+   v
+Vercel frontend
+edgecase-ai-arhan11.vercel.app
+   |
+   | /api/* rewrite
+   v
+Vercel Express API
+edgecase-ai-api.vercel.app
+   |              |                |
+   v              v                v
+Gemini API     JDoodle API      MongoDB
+AI analysis    C++17 runner     optional history
+```
+
+The backend exposes JSON endpoints and does not serve the frontend's static build. The frontend is hosted independently.
 
 ### Local development
 
@@ -59,26 +91,8 @@ Browser
       |          |             |
       v          v             v
    Gemini     JDoodle       MongoDB
-   analysis   C++17 run     history
+   analysis   C++17 run     optional history
 ```
-
-### Target production deployment
-
-```text
-Browser
-   |
-   v
-Vercel frontend deployment
-   |
-   | /api/* rewrite (configured after backend deployment)
-   v
-Vercel Express Function (backend deployment)
-   |              |                |
-   v              v                v
-Gemini API     JDoodle API      MongoDB Atlas
-```
-
-The frontend and backend are intended to be deployed as separate Vercel projects from this repository. The backend must be adapted and verified for Vercel Functions before its production URL is published. Vercel's Express integration runs an Express application as a Function; Express static-file serving is not used for deploying the frontend assets. See the [Vercel Express deployment guide](https://vercel.com/docs/frameworks/backend/express) and [Vercel monorepo documentation](https://vercel.com/docs/monorepos).
 
 ## Repository structure
 
@@ -87,10 +101,11 @@ edgecase-ai/
 ├── client/                 # React + Vite frontend
 ├── server/                 # Express API, services, models and tests
 ├── docs/
-│   └── screenshots/        # Actual application screenshots for this README
+│   └── screenshots/        # Application screenshots used in documentation
 ├── portfolio/
 │   └── README.md           # Portfolio, profile and project links
-├── package.json            # npm workspaces and root scripts
+├── vercel.json              # Frontend API rewrite to the backend deployment
+├── package.json             # npm workspaces and root scripts
 └── README.md
 ```
 
@@ -100,7 +115,7 @@ edgecase-ai/
 
 - Node.js 20 or newer
 - npm
-- API credentials for the integrations you want to test (Gemini and JDoodle; MongoDB is optional for local development)
+- API credentials for the integrations you want to test (Gemini and JDoodle; MongoDB is optional)
 
 ### Install
 
@@ -124,14 +139,15 @@ npm run dev
 
 The Vite development server proxies `/api` requests to the local Express server.
 
-### Build and run the production-like local version
+### Run checks and build the frontend
 
 ```bash
+npm test
+npm run check
 npm run build
-npm start
 ```
 
-Open http://localhost:4000.
+The root `npm start` command starts the Express API only. To use the complete local application, run `npm run dev` so both the frontend and backend are running.
 
 ## Environment variables
 
@@ -140,7 +156,7 @@ Copy `server/.env.example` to `server/.env` and configure the required values.
 | Variable | Required | Description |
 |---|---|---|
 | `GEMINI_API_KEY` | For AI analysis | Google Gemini API key. Keep it server-side. |
-| `GEMINI_MODEL` | No | Model identifier; defaults to `gemini-3.8-flash` in the current code. Use a model enabled for your Google AI Studio project. |
+| `GEMINI_MODEL` | No | Gemini model identifier. The production deployment currently uses `gemini-3.5-flash-lite`; choose a model enabled for your Google AI Studio project. |
 | `EXECUTION_PROVIDER` | No | `jdoodle` (default) or `judge0`. |
 | `JDOODLE_CLIENT_ID` | For JDoodle execution | JDoodle API client ID. |
 | `JDOODLE_CLIENT_SECRET` | For JDoodle execution | JDoodle API client secret. Keep it server-side. |
@@ -148,7 +164,7 @@ Copy `server/.env.example` to `server/.env` and configure the required values.
 | `JUDGE0_API_URL` | Only when using Judge0 | Base URL of an authorised Judge0-compatible service. |
 | `JUDGE0_AUTH_TOKEN` | Host-dependent | Optional Judge0 authentication token. |
 | `JUDGE0_AUTH_USER` | Host-dependent | Optional Judge0 authentication user value. |
-| `MONGODB_URI` | No for local fallback | MongoDB connection string. Browser storage is used when MongoDB is unavailable. |
+| `MONGODB_URI` | No | MongoDB connection string. If not configured or unavailable, history uses browser storage. |
 | `PORT` | No | Local Express port; defaults to `4000`. |
 | `NODE_ENV` | No | Runtime environment, such as `development` or `production`. |
 | `CLIENT_ORIGIN` | Development only | Allowed frontend origin; defaults to `http://localhost:5173`. |
@@ -158,7 +174,7 @@ Copy `server/.env.example` to `server/.env` and configure the required values.
 
 ## AI analysis implementation
 
-The backend calls the Gemini `generateContent` API. It requests a JSON response containing:
+The backend calls the Gemini `generateContent` API and requests a structured JSON response containing:
 
 - A concise summary and overall risk level
 - Potential bugs with severity, line number, explanation, and fix
@@ -170,23 +186,28 @@ The backend calls the Gemini `generateContent` API. It requests a JSON response 
 
 The backend normalises and validates the returned structure before sending it to the frontend. The model is explicitly instructed to perform static analysis and not to claim that it compiled or executed the submitted program.
 
+The production deployment currently uses `gemini-3.5-flash-lite`. Gemini availability and request limits depend on the Google AI Studio project and its quota.
+
 ## C++ execution implementation
 
 The execution service selects a provider using `EXECUTION_PROVIDER`.
 
-- **JDoodle (default):** Sends C++17 source code and stdin to the JDoodle Compiler API and normalises the response into execution status, output, compiler/runtime errors, CPU time, and memory information.
+- **JDoodle (production default):** Sends C++17 source code and stdin to the JDoodle Compiler API and normalises the response into execution status, output, compiler/runtime errors, CPU time, and memory information.
 - **Judge0 (optional):** Uses a configured Judge0-compatible API when `EXECUTION_PROVIDER=judge0`. The current adapter uses the C++17 language ID configured in the source.
 
 Code execution is performed by an external sandbox service. The application does not execute submitted C++ directly inside the Node.js server with `child_process`.
 
 ## API endpoints
 
+The production API base URL is https://edgecase-ai-api.vercel.app.
+
 | Method | Endpoint | Purpose |
 |---|---|---|
-| `GET` | `/api/health` | Reports API and integration configuration status. |
+| `GET` | `/` | Returns JSON confirming the backend service is running. |
+| `GET` | `/api/health` | Reports whether the AI key and execution provider are configured, and whether MongoDB is connected. |
 | `POST` | `/api/analyze` | Performs Gemini-based C++ analysis. |
 | `POST` | `/api/execute` | Compiles and executes C++17 through the configured provider. |
-| `GET` | `/api/history?sessionId=...` | Retrieves saved history for a browser session when MongoDB is connected. |
+| `GET` | `/api/history?sessionId=...` | Retrieves saved history for a browser session when MongoDB is connected; otherwise returns the browser-fallback status. |
 
 Example analysis request:
 
@@ -200,21 +221,31 @@ Example analysis request:
 
 ## Deployment on Vercel
 
-### Current status
+### Production deployments
 
-- **Frontend:** Deployed on Vercel at https://edgecase-ai-arhan11.vercel.app.
-- **Backend:** Not yet deployed to production. The Express API is being prepared for Vercel Functions.
-- **Database and API providers:** MongoDB Atlas, Gemini, and JDoodle remain external services configured through server-side environment variables.
+- **Frontend project:** `edgecase-ai`
+  - URL: https://edgecase-ai-arhan11.vercel.app
+  - Hosts the React + Vite client.
+- **Backend project:** `edgecase-ai-api`
+  - URL: https://edgecase-ai-api.vercel.app
+  - Root directory: `server`
+  - Hosts the Express API.
+- **Routing:** The root `vercel.json` forwards frontend `/api/*` requests to the backend API.
 
-### Planned deployment layout
+Both projects are connected to the same GitHub repository and deploy from the `main` branch. Backend credentials and model configuration are stored as server-side Vercel environment variables.
 
-1. Keep the React + Vite frontend as a Vercel deployment.
-2. Deploy the Express API as a separate Vercel backend project from the same GitHub repository after the serverless adaptation is complete.
-3. Add the required server-side environment variables to the backend Vercel project.
-4. Configure the frontend to route `/api/*` requests to the backend deployment.
-5. Verify `/api/health`, AI analysis, C++ execution, and history against the deployed services before describing the application as fully live.
+### Production smoke checks
 
-The Vercel backend URL and production API status will be added here after deployment and end-to-end verification. The deployment plan uses Vercel for both frontend and backend.
+The deployed application has been checked successfully for:
+
+- Frontend access and API routing through the Vercel rewrite.
+- Backend root and `/api/health` responses.
+- Gemini analysis returning a structured review (successful production API response).
+- C++17 execution returning the expected program output.
+
+The production health response has reported AI and execution as configured. MongoDB is currently not connected, so analysis history uses the browser-storage fallback.
+
+A successful health response confirms configuration, not Gemini quota or provider availability. Live AI analysis and execution also depend on the third-party services' uptime, credentials, and quotas.
 
 ## Tests and checks
 
@@ -233,17 +264,6 @@ npm run test:gemini --workspace server
 
 Live integration checks require valid service credentials and available API quota. Passing automated tests does not, by itself, prove that the deployed third-party integrations are working.
 
-## Startup and market context
-
-EdgeCase AI explores a focused problem area: making C++ code review and edge-case validation more systematic for students and individual developers.
-
-A relevant company in the broader AI-assisted C/C++ development space is [ByteAsk](https://www.ycombinator.com/companies/byteask). The Economic Times reported on **24 September 2026** that ByteAsk raised a **US$1 million pre-seed round** led by Y Combinator and Entrepreneur First, with angel-investor participation. ByteAsk is focused on AI coding agents for C and C++ development, including high-stakes engineering environments.
-
-- [The Economic Times — AI coding startup ByteAsk raises $1 million (24 September 2026)](https://economictimes.indiatimes.com/tech/startups/ai-coding-startup-byteask-raises-1-million-from-yc-entrepreneur-first/articleshow/134443548.cms)
-- [Y Combinator — ByteAsk company profile](https://www.ycombinator.com/companies/byteask)
-
-This is market context only. EdgeCase AI is an independent academic MVP with a narrower learning-oriented workflow; it is not affiliated with ByteAsk, Y Combinator, or Entrepreneur First.
-
 ## Open-source ecosystem and licenses
 
 | Project | How it is used | License | Links |
@@ -257,10 +277,10 @@ EdgeCase AI uses Monaco as a package dependency and communicates with Judge0 thr
 
 - AI analysis can produce incorrect or incomplete findings; developers must verify suggestions.
 - Generated edge cases are proposals, not proof of complete test coverage.
+- AI analysis depends on Gemini availability, rate limits, and quota.
 - C++ execution depends on valid credentials, quota, and availability from the configured external execution provider.
-- MongoDB persistence is optional; browser storage is the fallback when MongoDB is not connected.
+- MongoDB persistence is not currently enabled in production; browser storage is used for review history.
 - The MVP does not provide user authentication. Browser session IDs are used for history separation and are not an authentication mechanism.
-- The production backend deployment and end-to-end production verification are still pending.
 
 ## Future scope
 
