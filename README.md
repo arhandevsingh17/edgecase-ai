@@ -1,155 +1,206 @@
 # EdgeCase AI
 
-**Find the bugs before they find you.** EdgeCase AI is an AI-assisted C++ code review workspace that helps developers inspect logic, think through edge cases, understand algorithmic complexity, and validate code with a sandboxed compiler service.
+**Find the bugs before they find you.** EdgeCase AI is an AI-assisted C++17 code review and edge-case validation workspace. It helps developers inspect program logic, identify potential defects, reason about algorithmic complexity, generate adversarial test ideas, and validate code through an external compiler service.
 
-> Academic project / MVP. AI analysis is advisory, generated edge cases are suggestions until executed, and code execution depends on a configured JDoodle Compiler API account (or optional Judge0-compatible service). Do not submit secrets or private code you are not authorised to share.
+> **Project status:** Academic MVP. The frontend is currently deployed on Vercel. The production backend/API deployment is still being prepared, so the public frontend URL should be treated as a frontend preview until the API is deployed and end-to-end checks pass. AI findings are advisory, and generated edge cases must be executed before treating them as verified results.
 
-## Product overview
+## Project links
 
-A developer can paste or edit a C++17 program, request a structured AI review, inspect potential issues and complexity, load a suggested correction into the editor, enter standard input, and execute the program through an external Judge0-compatible sandbox.
+- **Frontend preview:** https://edgecase-ai-arhan11.vercel.app
+- **GitHub repository:** https://github.com/arhandevsingh17/edgecase-ai
+- **Developer portfolio:** https://portfolio-ivory-five-89.vercel.app
+- **Portfolio source:** https://github.com/arhandevsingh17/portfolio
 
-### Problem statement
+## The problem
 
-Learners and individual C++ developers frequently test only the obvious input. A solution may compile and pass a normal example while failing on empty inputs, negative values, duplicates, integer boundaries, or other edge conditions. Generic code explanations do not necessarily provide a disciplined validation workflow.
+C++ solutions can compile and pass ordinary examples while still failing on empty inputs, negative values, duplicate values, boundary conditions, integer limits, or unusual input combinations. A compiler confirms whether code builds; it does not explain every logical risk or guarantee that meaningful edge cases have been considered.
 
-### Proposed solution
+## What EdgeCase AI does
 
-EdgeCase AI combines:
+- **AI code review:** Produces a structured review with a summary, potential bugs, severity, line references, explanations, and suggested fixes.
+- **Edge-case generation:** Suggests adversarial inputs, explains why they matter, and describes expected behaviour.
+- **Complexity review:** Estimates time and auxiliary-space complexity with an explanation.
+- **C++17 execution:** Sends code and standard input to JDoodle by default, with optional support for a Judge0-compatible execution API.
+- **Review history:** Persists review history in MongoDB when configured and falls back to browser storage when MongoDB is unavailable.
 
-- **AI code review:** concrete potential bugs, severity, line references, explanations, and suggested fixes.
-- **Edge-case design:** structured adversarial test-input ideas with rationale and expected behavior.
-- **Complexity review:** time and auxiliary-space estimates with explanation.
-- **Code execution:** C++17 compile/run through the JDoodle Compiler API (with optional Judge0-compatible provider support).
-- **History:** saved reviews in MongoDB when configured, with a browser-local fallback for the MVP.
-
-## Startup inspiration and funding reference
-
-### ByteAsk
-
-EdgeCase AI is inspired by the problem space addressed by **ByteAsk**, an AI coding-agent startup focused on C and C++ development. The Economic Times reported on **24 September 2026** that ByteAsk raised a **US$1 million pre-seed round** led by Y Combinator and Entrepreneur First, with angel participation. ByteAsk focuses on engineering workflows in which reliability, verification, performance, and context matter.
-
-- [The Economic Times — ByteAsk raises $1 million from YC and Entrepreneur First (24 Sep 2026)](https://economictimes.indiatimes.com/tech/startups/ai-coding-startup-byteask-raises-1-million-from-yc-entrepreneur-first/articleshow/134443548.cms)
-- [Y Combinator — ByteAsk company profile](https://www.ycombinator.com/companies/byteask)
-- [Inc42 — Startups to watch, September 2026](https://inc42.com/startups/30-startups-to-watch-startups-that-caught-our-eye-in-september-2026/)
-
-**Market and business-model context:** ByteAsk's initial customer focus is described as large firms working in areas such as trading, automotive, and embedded systems. Inc42 describes a model combining subscriptions and enterprise services. EdgeCase AI is not a clone of ByteAsk: it is scoped as an accessible, individual-developer and student workflow for code review, edge-case thinking, and learning-oriented explanations. The product, UX, data model, and implementation in this repository are original.
-
-## Open-source ecosystem
-
-| Project | Use in EdgeCase AI | License | Reference |
-|---|---|---|---|
-| Judge0 | External sandboxed compilation and execution API | GNU GPL v3.0 | [Repository](https://github.com/judge0/judge0) · [API docs](https://ce.judge0.com/docs) |
-| Monaco Editor | Browser code-editing component | MIT | [Repository](https://github.com/microsoft/monaco-editor) · [Documentation](https://microsoft.github.io/monaco-editor/) |
-
-This repository integrates Monaco as an npm dependency and talks to Judge0 over HTTP. It does not copy or redistribute Judge0 source code. If you fork, modify, self-host, or distribute Judge0 itself, review and comply with its GPL-3.0 terms. Preserve third-party notices when required.
+AI analysis and code execution are deliberately separate. The AI model is instructed not to claim that it compiled or ran a program. An edge-case suggestion is not marked as passed or failed until it is actually executed.
 
 ## Screenshots
 
-Add your own screenshots after running the application:
+Screenshots should be captured from the running application after the corresponding feature has been tested. Do not use mockups or placeholder images as evidence.
 
-- `docs/screenshots/workspace.png`
-- `docs/screenshots/analysis-report.png`
-- `docs/screenshots/edge-cases.png`
+### Code workspace
 
-Do not submit placeholder screenshots as proof of a working feature.
+![EdgeCase AI code workspace](docs/screenshots/workspace.png)
+
+### AI analysis report
+
+![EdgeCase AI analysis report](docs/screenshots/analysis-report.png)
+
+### Edge-case testing and execution
+
+![EdgeCase AI edge-case testing](docs/screenshots/edge-cases.png)
+
+### Review history (optional)
+
+![EdgeCase AI review history](docs/screenshots/history.png)
 
 ## Technology stack
 
-- Frontend: React 19, Vite, Monaco Editor, Lucide React, custom CSS
-- Backend: Node.js, Express 5
-- AI: Google Gemini API (model configurable through `GEMINI_MODEL`)
-- Execution: JDoodle Compiler API (`cpp17`, default `versionIndex: "3"` / GCC 15.2.1); optional Judge0-compatible API (`EXECUTION_PROVIDER=judge0`, C++17 language ID `54`)
-- Database: MongoDB + Mongoose (optional in local development)
-- Deployment: Render blueprint included; the Express service serves the built React app and API from one origin
+| Layer | Technology | Purpose |
+|---|---|---|
+| Frontend | React 19, Vite 7 | Browser application and development server |
+| Code editor | Monaco Editor | C++ source editing |
+| UI icons | Lucide React | Interface icons |
+| Backend | Node.js, Express 5 | REST API and server-side integrations |
+| AI analysis | Google Gemini API | Structured static code review |
+| C++ execution | JDoodle Compiler API | C++17 compilation and execution; default provider |
+| Optional execution provider | Judge0-compatible API | Alternative C++17 execution provider |
+| Database | MongoDB, Mongoose | Persistent analysis history |
+| Hosting | Vercel | Frontend hosting; backend deployment is in progress |
 
 ## Architecture
 
+### Local development
+
 ```text
-Browser (React + Monaco)
-        |
-        | /api/analyze
-        | /api/execute
-        | /api/history
-        v
-Node.js + Express API
-   |             |              |
-   |             |              +--> MongoDB Atlas (review history)
-   |             +-----------------> JDoodle Compiler API (or optional Judge0)
-   +-------------------------------> Gemini API (structured code review)
+Browser
+  React + Vite + Monaco Editor (:5173)
+          |
+          | /api/* (Vite development proxy)
+          v
+  Node.js + Express API (:4000)
+      |          |             |
+      v          v             v
+   Gemini     JDoodle       MongoDB
+   analysis   C++17 run     history
 ```
 
-## Local installation
+### Target production deployment
 
-**Requirements:** Node.js 20 or newer and npm. Docker is not required for the application itself.
+```text
+Browser
+   |
+   v
+Vercel frontend deployment
+   |
+   | /api/* rewrite (configured after backend deployment)
+   v
+Vercel Express Function (backend deployment)
+   |              |                |
+   v              v                v
+Gemini API     JDoodle API      MongoDB Atlas
+```
+
+The frontend and backend are intended to be deployed as separate Vercel projects from this repository. The backend must be adapted and verified for Vercel Functions before its production URL is published. Vercel's Express integration runs an Express application as a Function; Express static-file serving is not used for deploying the frontend assets. See the [Vercel Express deployment guide](https://vercel.com/docs/frameworks/backend/express) and [Vercel monorepo documentation](https://vercel.com/docs/monorepos).
+
+## Repository structure
+
+```text
+edgecase-ai/
+├── client/                 # React + Vite frontend
+├── server/                 # Express API, services, models and tests
+├── docs/
+│   └── screenshots/        # Actual application screenshots for this README
+├── portfolio/
+│   └── README.md           # Portfolio, profile and project links
+├── package.json            # npm workspaces and root scripts
+└── README.md
+```
+
+## Getting started
+
+### Requirements
+
+- Node.js 20 or newer
+- npm
+- API credentials for the integrations you want to test (Gemini and JDoodle; MongoDB is optional for local development)
+
+### Install
 
 ```bash
-git clone https://github.com/YOUR_GITHUB_USERNAME/edgecase-ai.git
+git clone https://github.com/arhandevsingh17/edgecase-ai.git
 cd edgecase-ai
 npm install
 cp server/.env.example server/.env
 ```
 
-Edit `server/.env` and add the credentials you have. Then start both frontend and backend:
+Edit `server/.env` and add the credentials for the services you want to use. Keep this file private and never commit it.
+
+### Run in development
 
 ```bash
 npm run dev
 ```
 
-Open `http://localhost:5173`.
+- Frontend: http://localhost:5173
+- Backend API: http://localhost:4000
 
-For a production-like local run:
+The Vite development server proxies `/api` requests to the local Express server.
+
+### Build and run the production-like local version
 
 ```bash
 npm run build
 npm start
 ```
 
-Open `http://localhost:4000`.
+Open http://localhost:4000.
 
 ## Environment variables
 
-| Variable | Required? | Description |
+Copy `server/.env.example` to `server/.env` and configure the required values.
+
+| Variable | Required | Description |
 |---|---|---|
-| `GEMINI_API_KEY` | For real AI analysis | API key from [Google AI Studio](https://aistudio.google.com/apikey) |
-| `GEMINI_MODEL` | No | Defaults to `gemini-3.8-flash`; choose a currently enabled model in your account |
-| `MONGODB_URI` | No for local fallback | MongoDB Atlas connection string |
-| `EXECUTION_PROVIDER` | No | `jdoodle` (default) or `judge0` (optional) |
-| `JDOODLE_CLIENT_ID` | For JDoodle execution | Client ID from [JDoodle REST API](https://www.jdoodle.com/docs/api/rest) |
-| `JDOODLE_CLIENT_SECRET` | For JDoodle execution | Client secret from JDoodle (keep server-side only) |
-| `JDOODLE_VERSION_INDEX` | No | C++17 compiler version index; defaults to `3` (GCC 15.2.1) |
-| `JUDGE0_API_URL` | Only if `EXECUTION_PROVIDER=judge0` | Base URL of an authorised Judge0-compatible API instance |
-| `JUDGE0_AUTH_TOKEN` | Judge0 host-dependent | Optional Judge0 `X-Auth-Token` credential |
-| `JUDGE0_AUTH_USER` | Judge0 host-dependent | Optional Judge0 `X-Auth-User` credential |
-| `PORT` | No | Express port; defaults to `4000` |
-| `NODE_ENV` | No | `development` or `production` |
-| `CLIENT_ORIGIN` | Development only | Allowed Vite origin; defaults to `http://localhost:5173` |
-| `MAX_CODE_CHARS` | No | Maximum source size; defaults to `20000` |
+| `GEMINI_API_KEY` | For AI analysis | Google Gemini API key. Keep it server-side. |
+| `GEMINI_MODEL` | No | Model identifier; defaults to `gemini-3.8-flash` in the current code. Use a model enabled for your Google AI Studio project. |
+| `EXECUTION_PROVIDER` | No | `jdoodle` (default) or `judge0`. |
+| `JDOODLE_CLIENT_ID` | For JDoodle execution | JDoodle API client ID. |
+| `JDOODLE_CLIENT_SECRET` | For JDoodle execution | JDoodle API client secret. Keep it server-side. |
+| `JDOODLE_VERSION_INDEX` | No | C++17 compiler version index; defaults to `3`. |
+| `JUDGE0_API_URL` | Only when using Judge0 | Base URL of an authorised Judge0-compatible service. |
+| `JUDGE0_AUTH_TOKEN` | Host-dependent | Optional Judge0 authentication token. |
+| `JUDGE0_AUTH_USER` | Host-dependent | Optional Judge0 authentication user value. |
+| `MONGODB_URI` | No for local fallback | MongoDB connection string. Browser storage is used when MongoDB is unavailable. |
+| `PORT` | No | Local Express port; defaults to `4000`. |
+| `NODE_ENV` | No | Runtime environment, such as `development` or `production`. |
+| `CLIENT_ORIGIN` | Development only | Allowed frontend origin; defaults to `http://localhost:5173`. |
+| `MAX_CODE_CHARS` | No | Maximum source-code length; defaults to `20000`. |
 
-**Credential safety:** Never commit `server/.env`. Never put Gemini, JDoodle, or Judge0 keys in `VITE_*` frontend variables. Requests for AI analysis send the code to Google; execution sends code and stdin to JDoodle (or the configured Judge0 host). Tell users this before they submit proprietary code.
+**Credential safety:** Never commit `server/.env`. Never expose Gemini, JDoodle, or Judge0 credentials through frontend code or `VITE_*` variables. Code submitted for analysis is sent to Google; code submitted for execution is sent to the configured execution provider. Do not submit secrets or code you are not authorised to share.
 
-## AI implementation details
+## AI analysis implementation
 
-`server/src/services/gemini.js` calls the Gemini `generateContent` REST API from the backend. It asks the model to return a JSON object containing a summary, potential bugs, edge cases, complexity, optimizations, corrected code, and confidence. The API parses and validates the response shape before returning it to the frontend.
+The backend calls the Gemini `generateContent` API. It requests a JSON response containing:
 
-The model is instructed not to claim it compiled or executed code. Static analysis and actual runtime execution are separate operations. Edge-case ideas are not marked as passing/failing until the user executes them.
+- A concise summary and overall risk level
+- Potential bugs with severity, line number, explanation, and fix
+- Suggested edge cases with input, rationale, and expected behaviour
+- Time and space complexity estimates
+- Optimisation suggestions
+- Corrected code when a correction is justified
+- A confidence level
 
-## Code execution details
+The backend normalises and validates the returned structure before sending it to the frontend. The model is explicitly instructed to perform static analysis and not to claim that it compiled or executed the submitted program.
 
-`server/src/services/executor.js` dispatches C++17 execution to the configured provider (`EXECUTION_PROVIDER`, defaulting to `jdoodle`):
+## C++ execution implementation
 
-- **JDoodle (default — `server/src/services/jdoodle.js`):** sends `POST https://api.jdoodle.com/v1/execute` with `script`, `language: "cpp17"`, `versionIndex: "3"` (GCC 15.2.1, overridable via `JDOODLE_VERSION_INDEX`), `stdin`, `clientId`, and `clientSecret`. Normalizes output, CPU time, memory (KB), compiler errors, runtime errors, timeouts, credential errors, and quota exhaustion (`429`) into the workspace's existing execution-result format.
-- **Judge0 (optional — `server/src/services/judge0.js`):** used when `EXECUTION_PROVIDER=judge0`. Creates a C++17 submission using language ID `54`, polls the submission token, and normalizes the response.
+The execution service selects a provider using `EXECUTION_PROVIDER`.
 
-**Do not replace external sandbox execution with `child_process.exec` on the web server**: running arbitrary source code in the API process is unsafe.
+- **JDoodle (default):** Sends C++17 source code and stdin to the JDoodle Compiler API and normalises the response into execution status, output, compiler/runtime errors, CPU time, and memory information.
+- **Judge0 (optional):** Uses a configured Judge0-compatible API when `EXECUTION_PROVIDER=judge0`. The current adapter uses the C++17 language ID configured in the source.
+
+Code execution is performed by an external sandbox service. The application does not execute submitted C++ directly inside the Node.js server with `child_process`.
 
 ## API endpoints
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| GET | `/api/health` | Service and integration status |
-| POST | `/api/analyze` | Gemini C++ analysis |
-| POST | `/api/execute` | C++17 compile/run via JDoodle (default) or optional Judge0 |
-| GET | `/api/history?sessionId=...` | Retrieve this browser session's saved history |
+| `GET` | `/api/health` | Reports API and integration configuration status. |
+| `POST` | `/api/analyze` | Performs Gemini-based C++ analysis. |
+| `POST` | `/api/execute` | Compiles and executes C++17 through the configured provider. |
+| `GET` | `/api/history?sessionId=...` | Retrieves saved history for a browser session when MongoDB is connected. |
 
 Example analysis request:
 
@@ -161,36 +212,81 @@ Example analysis request:
 }
 ```
 
-## Deployment on Render
+## Deployment on Vercel
 
-1. Push this repository to a public GitHub repository.
-2. In Render, create a new Blueprint and select this repository. Render reads `render.yaml`.
-3. Add `GEMINI_API_KEY` as a secret environment variable.
-4. Add `MONGODB_URI` if persistent cross-device history is needed.
-5. Add `JDOODLE_CLIENT_ID` and `JDOODLE_CLIENT_SECRET` as secret environment variables (or switch `EXECUTION_PROVIDER=judge0` and configure `JUDGE0_API_URL` and any required Judge0 credentials).
-6. Wait for the build/deploy to finish, open `/api/health`, and test analysis and execution separately.
-7. Replace the illustrative deployment URL below with the real service URL.
+### Current status
 
-**Live application:** `https://YOUR-RENDER-SERVICE.onrender.com`
+- **Frontend:** Deployed on Vercel at https://edgecase-ai-arhan11.vercel.app.
+- **Backend:** Not yet deployed to production. The Express API is being prepared for Vercel Functions.
+- **Database and API providers:** MongoDB Atlas, Gemini, and JDoodle remain external services configured through server-side environment variables.
 
-## Future scope
+### Planned deployment layout
 
-- Multi-file project review and repository-aware context
-- Test harness generation and one-click execution of each generated case
-- Differential testing against a reference implementation
-- Sanitizer integration (AddressSanitizer and UndefinedBehaviorSanitizer)
-- Authentication and private per-user workspaces
-- Pull-request review integration for GitHub
-- Better explainability through AST/compiler diagnostics and reproducible test fixtures
+1. Keep the React + Vite frontend as a Vercel deployment.
+2. Deploy the Express API as a separate Vercel backend project from the same GitHub repository after the serverless adaptation is complete.
+3. Add the required server-side environment variables to the backend Vercel project.
+4. Configure the frontend to route `/api/*` requests to the backend deployment.
+5. Verify `/api/health`, AI analysis, C++ execution, and history against the deployed services before describing the application as fully live.
+
+The Vercel backend URL and production API status will be added here after deployment and end-to-end verification. The deployment plan uses Vercel for both frontend and backend.
+
+## Tests and checks
+
+Run the project checks from the repository root:
+
+```bash
+npm test
+npm run check
+```
+
+`npm run check` runs the backend syntax checks and automated tests, then builds the frontend. To test the Gemini integration against a configured API key:
+
+```bash
+npm run test:gemini --workspace server
+```
+
+Live integration checks require valid service credentials and available API quota. Passing automated tests does not, by itself, prove that the deployed third-party integrations are working.
+
+## Startup and market context
+
+EdgeCase AI explores a focused problem area: making C++ code review and edge-case validation more systematic for students and individual developers.
+
+A relevant company in the broader AI-assisted C/C++ development space is [ByteAsk](https://www.ycombinator.com/companies/byteask). The Economic Times reported on **24 September 2026** that ByteAsk raised a **US$1 million pre-seed round** led by Y Combinator and Entrepreneur First, with angel-investor participation. ByteAsk is focused on AI coding agents for C and C++ development, including high-stakes engineering environments.
+
+- [The Economic Times — AI coding startup ByteAsk raises $1 million (24 September 2026)](https://economictimes.indiatimes.com/tech/startups/ai-coding-startup-byteask-raises-1-million-from-yc-entrepreneur-first/articleshow/134443548.cms)
+- [Y Combinator — ByteAsk company profile](https://www.ycombinator.com/companies/byteask)
+
+This is market context only. EdgeCase AI is an independent academic MVP with a narrower learning-oriented workflow; it is not affiliated with ByteAsk, Y Combinator, or Entrepreneur First.
+
+## Open-source ecosystem and licenses
+
+| Project | How it is used | License | Links |
+|---|---|---|---|
+| Monaco Editor | Browser-based code editor | MIT | [GitHub](https://github.com/microsoft/monaco-editor) · [Documentation](https://microsoft.github.io/monaco-editor/) |
+| Judge0 | Optional external code-execution provider | GNU GPL v3.0 | [GitHub](https://github.com/judge0/judge0) · [API documentation](https://ce.judge0.com/docs) |
+
+EdgeCase AI uses Monaco as a package dependency and communicates with Judge0 through its API when that optional provider is configured; it does not copy or redistribute Judge0 source code. Review third-party licenses and service terms before modifying or redistributing any dependency or external project.
 
 ## Current limitations
 
-- AI output can be incorrect; users must verify findings.
-- The edge-case generator proposes cases; it does not automatically prove coverage.
-- Code execution requires valid JDoodle API credentials (or a working optional Judge0-compatible endpoint).
-- MongoDB persistence is optional; browser storage is used when it is not configured.
-- The MVP has no login system. Session IDs are a lightweight history partition, not an authentication mechanism.
+- AI analysis can produce incorrect or incomplete findings; developers must verify suggestions.
+- Generated edge cases are proposals, not proof of complete test coverage.
+- C++ execution depends on valid credentials, quota, and availability from the configured external execution provider.
+- MongoDB persistence is optional; browser storage is the fallback when MongoDB is not connected.
+- The MVP does not provide user authentication. Browser session IDs are used for history separation and are not an authentication mechanism.
+- The production backend deployment and end-to-end production verification are still pending.
+
+## Future scope
+
+- Multi-file and repository-aware code review
+- Test harness generation and batch execution of generated edge cases
+- Differential testing against reference implementations
+- Sanitizer integration, including AddressSanitizer and UndefinedBehaviorSanitizer
+- Authentication and private user workspaces
+- GitHub pull-request review integration
+- Compiler and AST diagnostics for stronger explainability
+- Improved evaluation of AI findings and generated test cases
 
 ## License
 
-This project's original code is released under the MIT License. See [LICENSE](./LICENSE). Third-party dependencies and integrated services remain under their own licenses and terms.
+The original project code is released under the MIT License. See [LICENSE](./LICENSE). Third-party dependencies and external services remain subject to their own licenses and terms.

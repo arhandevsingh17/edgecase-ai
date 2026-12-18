@@ -1,12 +1,54 @@
-# Personal developer portfolio
+# Portfolio & Project Links
 
-This is a separate static portfolio starter for the assignment's personal-domain requirement.
+A central directory of my developer portfolio, GitHub repositories,
+deployed applications, coding profiles, and projects.
 
-Before publishing, replace every placeholder in `index.html`:
+## Personal Portfolio
 
-- `[Your Name]`, `YOURNAME.DEV`, `YOUR_GITHUB_USERNAME`
-- `YOUR_LINKEDIN_SLUG`, `YOUR_EMAIL@example.com`
-- `YOUR-EDGECASE-DEPLOYMENT.onrender.com`
-- Add truthful information and only projects/features you have actually built and tested.
+- **Live Website:** https://portfolio-ivory-five-89.vercel.app
+- **Portfolio Source Code:** https://github.com/arhandevsingh17/portfolio
 
-Deploy this folder as a static site (for example, Cloudflare Pages or Vercel) and connect your personal domain after verifying the DNS and HTTPS setup. The EdgeCase AI app itself should have its own public deployment URL.
+## Developer Profiles
+
+- **GitHub:** https://github.com/arhandevsingh17
+- **LinkedIn:** https://www.linkedin.com/in/arhan-dev-singh-334a25380/
+
+## Coding Profiles
+
+- **LeetCode:** https://leetcode.com/u/Arhan_Dev_Singh/
+- **CodeChef:** https://www.codechef.com/users/basic_treat_40
+- **Codeforces:** https://codeforces.com/profile/ARHAN007
+
+## Featured Project — EdgeCase AI
+
+AI-assisted C++17 code review and edge-case validation workspace.
+
+- **Live Application:** https://edgecase-ai-arhan11.vercel.app
+- **GitHub Repository:** https://github.com/arhandevsingh17/edgecase-ai
+
+## Other Projects
+
+### StayNest
+- GitHub: https://github.com/arhandevsingh17/staynest
+
+### Contact Management System
+- GitHub: https://github.com/arhandevsingh17/contact-management-system
+
+### Utility Billing System
+- GitHub: https://github.com/arhandevsingh17/utility-billing-system
+
+### TeamBook — Employee Directory
+- Live Application: https://ps7-teambook-xi.vercel.app/
+- GitHub: https://github.com/arhandevsingh17/ps7-teambook
+
+### AI Experiments — LangChain
+- GitHub: https://github.com/arhandevsingh17/ai-experiments-langchain
+
+---
+
+## Deployment Information
+
+- **Portfolio Hosting:** Vercel
+- **Portfolio Custom Domain:** Pending configuration
+- **EdgeCase AI Hosting:** Vercel
+
